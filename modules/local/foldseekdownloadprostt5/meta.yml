@@ -1,0 +1,19 @@
+name: foldseek_downloadprostt5
+description: Download ProstT5 weights for Foldseek sequence-to-3Di structural search
+keywords:
+  - foldseek
+  - prostt5
+  - structure
+  - database
+tools:
+  - foldseek:
+      description: Fast and sensitive comparisons of large protein structure sets
+      homepage: https://github.com/steineggerlab/foldseek
+      licence: ["GPL-3.0-or-later"]
+output:
+  - db:
+      type: directory
+      description: Directory containing ProstT5 model weights
+      pattern: "prostt5_weights/"
+authors:
+  - "@andreassag"

@@ -1,0 +1,61 @@
+nextflow_process {
+
+    name "Test PROTEIN_ANNOTATION_MERGE"
+    script "../../../../modules/local/proteinannotationmerge/main.nf"
+    process "PROTEIN_ANNOTATION_MERGE"
+    profile "docker"
+
+    tag "real"
+    tag "module"
+
+    test("Merge Bakta TSV with mock classifier outputs") {
+        when {
+            process {
+                def d = new File("${outputDir}/inputs")
+                d.mkdirs()
+
+                def bakta = new File(d, "bakta.tsv")
+                bakta.text = "#Sequence Id\tType\tStart\tStop\tStrand\tLocus Tag\tGene\tProduct\tDbXrefs\nctg1\tcds\t1\t300\t+\tLOC_001\tdnaA\tchromosomal replication initiator\tCOG:COG0593\nctg1\tcds\t400\t700\t+\tLOC_002\t\thypothetical protein\t\n"
+
+                def eggnog = new File(d, "eggnog.tsv")
+                eggnog.text = "#query\tseed_ortholog\tevalue\tscore\teggNOG_OGs\tmax_annot_lvl\tCOG_category\tDescription\tPreferred_name\tGOs\tEC\tKEGG_ko\tKEGG_Pathway\tKEGG_Module\tKEGG_Reaction\tKEGG_rclass\tBRITE\tKEGG_TC\tCAZy\tBiGG_Reaction\tPFAMs\nLOC_001\t511145.b3702\t1e-50\t200\tCOG0593@1|root\t2|Bacteria\tL\tDNA replication\tdnaA\tGO:0006270\t\tko:K02313\tmap02020\t\t\t\t\t\t\t\tBac_DnaA\n"
+
+                def psortb = new File(d, "psortb.tsv")
+                psortb.text = "SeqID\tLocalization\tScore\nLOC_001\tCytoplasmic\t9.97\n"
+
+                def tmbed = new File(d, "tmbed.pred")
+                tmbed.text = ">LOC_002\nMKTL\nSSHH\n"
+
+                def mmseqs = new File(d, "mmseqs.tsv")
+                mmseqs.text = "s1__LOC_001\ts1__LOC_001\ns1__LOC_001\ts2__LOC_009\n"
+
+                """
+                input[0] = [
+                    [id: 's1', prefix: 'S1'],
+                    "${bakta.absolutePath}",
+                    "${eggnog.absolutePath}",
+                    [],
+                    [],
+                    [],
+                    [],
+                    "${psortb.absolutePath}",
+                    "${tmbed.absolutePath}",
+                    []
+                ]
+                input[1] = "${mmseqs.absolutePath}"
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.tsv[0][1]).text.contains('LOC_001') },
+                { assert path(process.out.tsv[0][1]).text.contains('Cytoplasmic') },
+                { assert path(process.out.tsv[0][1]).text.contains('SP+TM_helix') },
+                { assert path(process.out.tsv[0][1]).text.contains('s1__LOC_001') },
+                { assert path(process.out.summary[0]).text.contains('s1\t2\t1\t1\t0\t0\t0\t0\t1\t1\t0\t1') }
+            )
+        }
+    }
+}

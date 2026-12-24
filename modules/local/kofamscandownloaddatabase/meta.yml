@@ -1,0 +1,19 @@
+name: kofamscan_downloaddatabase
+description: Download and extract the KEGG KOfamScan ko_list and HMM profiles database
+keywords:
+  - kofamscan
+  - kegg
+  - database
+  - hmm
+tools:
+  - kofamscan:
+      description: Gene function annotation based on KEGG Orthology and hidden Markov models
+      homepage: https://github.com/takaram/kofam_scan
+      licence: ["MIT"]
+output:
+  - db:
+      type: directory
+      description: Directory containing ko_list and profiles/
+      pattern: "kofamscan_db/"
+authors:
+  - "@andreassag"

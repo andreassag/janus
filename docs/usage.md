@@ -59,6 +59,20 @@ nextflow run andreassag/janus \
     -profile docker
 ```
 
+## QC / Taxonomy-only mode
+
+To run assembly QC and taxonomy without Bakta or protein classification:
+
+```bash
+nextflow run andreassag/janus \
+    --input samplesheet.csv \
+    --outdir results \
+    --bakta_run false \
+    --eggnog_run false \
+    --checkm2_run true \
+    -profile docker
+```
+
 ## Profiles
 
 | Profile       | Description                                    |

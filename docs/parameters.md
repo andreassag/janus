@@ -44,6 +44,52 @@ Additional advanced search and annotation parameters are defined in `conf/advanc
 | `--eggnog_dmnd_db`     | `null`    | Path to custom search database file or directory.                    |
 | `--eggnog_extra_args`  | `""`      | Additional CLI arguments passed verbatim to emapper.py.              |
 
+## Module toggles
+
+| Parameter              | Default | Description                                                      |
+| ---------------------- | ------- | ---------------------------------------------------------------- |
+| `--quast_run`          | `true`  | Run QUAST assembly QC.                                           |
+| `--checkm2_run`        | `false` | Run CheckM2 completeness & contamination estimation.             |
+| `--gunc_run`           | `false` | Run GUNC chimerism check.                                        |
+| `--busco_run`          | `false` | Run BUSCO lineage completeness (`--busco_mode genome/proteins`). |
+| `--gtdbtk_run`         | `false` | Run GTDB-Tk taxonomic classification.                            |
+| `--skani_run`          | `false` | Run skani pairwise ANI (and optional DB search).                 |
+| `--bakta_run`          | `true`  | Run Bakta structural annotation.                                 |
+| `--eggnog_run`         | `true`  | Run eggNOG-mapper functional annotation.                         |
+| `--interproscan_run`   | `false` | Run InterProScan domain/signature annotation.                    |
+| `--kofamscan_run`      | `false` | Run KOfamScan KEGG Orthology assignment.                         |
+| `--hmmer_run`          | `false` | Run targeted HMMER `hmmsearch`.                                  |
+| `--diamond_run`        | `false` | Run targeted DIAMOND `blastp`.                                   |
+| `--psortb_run`         | `false` | Run PSORTb subcellular localization.                             |
+| `--tmbed_run`          | `false` | Run TMbed transmembrane & signal peptide prediction.             |
+| `--foldseek_run`       | `false` | Run Foldseek + ProstT5 structural homology search.               |
+| `--mmseqs_cluster_run` | `false` | Run cohort-wide MMseqs2 protein clustering.                      |
+| `--protein_merge_run`  | `true`  | Merge Bakta & enabled protein classifiers into unified TSV.      |
+| `--multiqc_run`        | `true`  | Generate unified MultiQC HTML cohort report.                     |
+
+## Module toggles
+
+| Parameter              | Default | Description                                                      |
+| ---------------------- | ------- | ---------------------------------------------------------------- |
+| `--quast_run`          | `true`  | Run QUAST assembly QC.                                           |
+| `--checkm2_run`        | `false` | Run CheckM2 completeness & contamination estimation.             |
+| `--gunc_run`           | `false` | Run GUNC chimerism check.                                        |
+| `--busco_run`          | `false` | Run BUSCO lineage completeness (`--busco_mode genome/proteins`). |
+| `--gtdbtk_run`         | `false` | Run GTDB-Tk taxonomic classification.                            |
+| `--skani_run`          | `false` | Run skani pairwise ANI (and optional DB search).                 |
+| `--bakta_run`          | `true`  | Run Bakta structural annotation.                                 |
+| `--eggnog_run`         | `true`  | Run eggNOG-mapper functional annotation.                         |
+| `--interproscan_run`   | `false` | Run InterProScan domain/signature annotation.                    |
+| `--kofamscan_run`      | `false` | Run KOfamScan KEGG Orthology assignment.                         |
+| `--hmmer_run`          | `false` | Run targeted HMMER `hmmsearch`.                                  |
+| `--diamond_run`        | `false` | Run targeted DIAMOND `blastp`.                                   |
+| `--psortb_run`         | `false` | Run PSORTb subcellular localization.                             |
+| `--tmbed_run`          | `false` | Run TMbed transmembrane & signal peptide prediction.             |
+| `--foldseek_run`       | `false` | Run Foldseek + ProstT5 structural homology search.               |
+| `--mmseqs_cluster_run` | `false` | Run cohort-wide MMseqs2 protein clustering.                      |
+| `--protein_merge_run`  | `true`  | Merge Bakta & enabled protein classifiers into unified TSV.      |
+| `--multiqc_run`        | `true`  | Generate unified MultiQC HTML cohort report.                     |
+
 ## Generic options
 
 | Parameter            | Default | Description                                         |

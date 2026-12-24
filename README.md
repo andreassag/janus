@@ -1,18 +1,29 @@
 # janus
 
-**janus** is a [Nextflow](https://www.nextflow.io/) pipeline for bacterial genome annotation using
-[Bakta](https://github.com/oschwengers/bakta) with optional functional annotation via
-[eggNOG-mapper](https://github.com/eggnogdb/eggnog-mapper).
+**janus** is a [Nextflow](https://www.nextflow.io/) pipeline for general-purpose bacterial isolate and MAG
+characterization, structural & functional annotation, protein classification, and unified MultiQC reporting.
 
 ## Features
 
-- Batch annotation of bacterial genomes via a validated CSV samplesheet (`nf-schema`)
-- Per-sample configuration of genome completeness, Gram stain, and locus tag prefix
-- Standardized [nf-core](https://nf-co.re/) modules for Bakta annotation, database downloads, and eggNOG-mapper
-- Automatic Bakta database download and cache reuse when no local database is provided
-- Optional eggNOG-mapper functional annotation from Bakta protein FASTA outputs
-- Automatic eggNOG database download and cache reuse when no local database is provided
-- Automated software version tracking (`pipeline_info/software_versions.yml`)
+- **Assembly QC & completeness**: QUAST (default on), CheckM2, GUNC chimerism detection, and BUSCO (`genome` or
+  `proteins` mode)
+- **Taxonomy & ANI**: GTDB-Tk phylogenomic classification and skani pairwise ANI / sketch database search
+- **Structural & core annotation**: Bakta with per-sample `complete`, `gram`, and `locus_prefix` via validated CSV
+  samplesheet (`nf-schema`)
+- **Proteome-wide functional & structural classification**:
+  - eggNOG-mapper (default on)
+  - InterProScan (Pfam, TIGRFAM, InterPro signatures)
+  - KOfamScan (KEGG Orthology HMMs)
+  - Targeted HMMER (`hmmsearch`) and DIAMOND (`blastp`) screening (`all` or `hypotheticals` `.faa`)
+  - Subcellular localization & membrane topology: PSORTb (reusing samplesheet `gram`) and TMbed
+  - Structure-based remote homology: Foldseek + ProstT5
+  - Cross-sample protein family clustering: MMseqs2 `easy-linclust`
+- **Unified per-protein annotation merge**: Joins Bakta CDS annotations with all enabled protein classifiers into
+  `<prefix>.protein_annotations.tsv`
+- **Consolidated MultiQC report**: Interactive HTML cohort report aggregating QUAST, CheckM2, BUSCO, GTDB-Tk, Bakta,
+  protein classification summary, and `software_versions.yml`
+- **Automatic database caching**: Bakta, eggNOG, CheckM2, GUNC, BUSCO, KOfamScan, and Foldseek ProstT5 weights
+  auto-download and cache under `.janus/<tool>/`
 
 ## Requirements
 
@@ -41,49 +52,32 @@ A CSV samplesheet with columns:
 | `gram`         | No       | Gram stain: `+`, `-`, or `?` (default: `?`)                   |
 | `locus_prefix` | No       | Prefix for locus tags and output files (default: sample name) |
 
-Example:
-
-```csv
-sample,fasta,complete,gram,locus_prefix
-ecoli_k12,genomes/ecoli.fasta,true,-,ECK
-staph_aureus,genomes/s_aureus.fasta,false,+,SAU
-```
-
 ## Key parameters
 
-| Parameter         | Default                      | Description                                          |
-| ----------------- | ---------------------------- | ---------------------------------------------------- |
-| `--input`         | _required_                   | Path to samplesheet CSV                              |
-| `--outdir`        | `results`                    | Output directory                                     |
-| `--bakta_db`      | `null`                       | Path to existing Bakta database directory            |
-| `--bakta_db_dir`  | `${launchDir}/.janus/bakta`  | Directory for Bakta database (downloaded if absent)  |
-| `--bakta_db_type` | `full`                       | Bakta database type to download (`full` or `light`)  |
-| `--eggnog_run`    | `true`                       | Run eggNOG-mapper on Bakta protein FASTA files       |
-| `--eggnog_db`     | `null`                       | Path to existing eggNOG database directory           |
-| `--eggnog_db_dir` | `${launchDir}/.janus/eggnog` | Directory for eggNOG database (downloaded if absent) |
+| Parameter              | Default    | Description                                                  |
+| ---------------------- | ---------- | ------------------------------------------------------------ |
+| `--input`              | _required_ | Path to samplesheet CSV                                      |
+| `--outdir`             | `results`  | Output directory                                             |
+| `--quast_run`          | `true`     | Run QUAST assembly QC                                        |
+| `--checkm2_run`        | `false`    | Run CheckM2 completeness & contamination                     |
+| `--gunc_run`           | `false`    | Run GUNC chimerism check                                     |
+| `--busco_run`          | `false`    | Run BUSCO completeness (`--busco_mode genome` or `proteins`) |
+| `--gtdbtk_run`         | `false`    | Run GTDB-Tk taxonomy (requires `--gtdbtk_db`)                |
+| `--skani_run`          | `false`    | Run skani pairwise ANI (and `--skani_db` search if provided) |
+| `--bakta_run`          | `true`     | Run Bakta structural annotation                              |
+| `--eggnog_run`         | `true`     | Run eggNOG-mapper on Bakta `.faa`                            |
+| `--interproscan_run`   | `false`    | Run InterProScan (requires `--interproscan_db`)              |
+| `--kofamscan_run`      | `false`    | Run KOfamScan KEGG Orthology assignment                      |
+| `--hmmer_run`          | `false`    | Run HMMER `hmmsearch` (requires `--hmmer_hmm`)               |
+| `--diamond_run`        | `false`    | Run DIAMOND `blastp` (requires `--diamond_db`)               |
+| `--psortb_run`         | `false`    | Run PSORTb subcellular localization                          |
+| `--tmbed_run`          | `false`    | Run TMbed transmembrane & signal peptide prediction          |
+| `--foldseek_run`       | `false`    | Run Foldseek + ProstT5 search (requires `--foldseek_db`)     |
+| `--mmseqs_cluster_run` | `false`    | Run cohort-wide MMseqs2 protein clustering                   |
+| `--protein_merge_run`  | `true`     | Merge Bakta & enabled protein classifiers into unified TSV   |
+| `--multiqc_run`        | `true`     | Generate unified MultiQC HTML report                         |
 
-## Output
-
-```text
-results/
-├── bakta/
-│   └── <sample>/          # Full Bakta output per sample
-│       ├── <prefix>.embl
-│       ├── <prefix>.gff3
-│       ├── <prefix>.gbff
-│       ├── <prefix>.fna
-│       ├── <prefix>.faa
-│       ├── <prefix>.ffn
-│       ├── <prefix>.hypotheticals.faa
-│       ├── <prefix>.hypotheticals.tsv
-│       ├── <prefix>.tsv
-│       ├── <prefix>.json
-│       └── <prefix>.txt
-├── eggnog/
-│   └── <sample>/          # eggNOG-mapper output per sample
-│       └── <prefix>.emapper.*
-└── pipeline_info/         # Execution reports and software_versions.yml
-```
+Run `nextflow run andreassag/janus --helpFull` for all database and advanced options.
 
 ## Profiles
 
@@ -96,10 +90,6 @@ results/
 | `conda`       | Run with Conda environments                    |
 | `test`        | Compact 2-sample bacterial test dataset        |
 | `test_full`   | Full 3-genome bacterial reference test dataset |
-
-## Documentation
-
-Full documentation is available at [https://andreassag.github.io/janus](https://andreassag.github.io/janus).
 
 ## Citations
 

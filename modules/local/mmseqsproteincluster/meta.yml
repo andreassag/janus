@@ -1,0 +1,29 @@
+name: mmseqs_proteincluster
+description: Pool and cluster protein sequences across all cohort samples using MMseqs2 easy-linclust
+keywords:
+  - mmseqs2
+  - clustering
+  - protein_families
+tools:
+  - mmseqs2:
+      description: Ultra-fast and sensitive sequence search and clustering suite
+      homepage: https://github.com/soedinglab/MMseqs2
+      licence: ["GPL-3.0-or-later"]
+input:
+  - - sample_ids:
+        type: list
+        description: Ordered list of sample IDs
+  - - fastas:
+        type: file
+        description: Ordered list of protein FASTA files
+output:
+  - rep_fasta:
+      type: file
+      description: Representative protein sequences for each cluster
+      pattern: "protein_clusters_rep_seq.fasta"
+  - cluster_tsv:
+      type: file
+      description: Two-column cluster membership TSV (representative, member)
+      pattern: "protein_clusters_cluster.tsv"
+authors:
+  - "@andreassag"

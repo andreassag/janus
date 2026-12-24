@@ -9,7 +9,7 @@
 */
 
 include { validateParameters; paramsSummaryLog } from 'plugin/nf-schema'
-include { BAKTA_ANNOTATE                       } from './workflows/bakta_annotate'
+include { JANUS                                } from './workflows/janus'
 
 workflow {
     main:
@@ -25,5 +25,5 @@ workflow {
     validateParameters()
     log.info paramsSummaryLog(workflow)
 
-    BAKTA_ANNOTATE()
+    JANUS()
 }

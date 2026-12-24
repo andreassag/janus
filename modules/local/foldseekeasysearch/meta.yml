@@ -1,0 +1,32 @@
+name: foldseek_easysearch
+description: Run Foldseek easy-search with ProstT5 sequence-to-3Di prediction
+keywords:
+  - foldseek
+  - prostt5
+  - structure
+  - homology
+tools:
+  - foldseek:
+      description: Fast and sensitive comparisons of large protein structure sets
+      homepage: https://github.com/steineggerlab/foldseek
+      licence: ["GPL-3.0-or-later"]
+input:
+  - - meta:
+        type: map
+        description: Groovy Map containing sample information
+    - fasta:
+        type: file
+        description: Protein FASTA file (.faa)
+  - - prostt5_model:
+        type: directory
+        description: Directory containing ProstT5 model weights
+  - - target_db:
+        type: directory
+        description: Foldseek target database directory
+output:
+  - tsv:
+      type: file
+      description: Foldseek tabular search results
+      pattern: "*.foldseek.tsv"
+authors:
+  - "@andreassag"

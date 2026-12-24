@@ -92,7 +92,15 @@ jobs:
                   if str(prop["default"]) != raw:
                       print(f"Param {name}: config={raw} != schema={prop['default']}", file=sys.stderr)
                       sys.exit(1)
-              elif name not in ("bakta_db_dir", "eggnog_db_dir"):
+              elif name not in (
+                  "bakta_db_dir",
+                  "eggnog_db_dir",
+                  "checkm2_db_dir",
+                  "gunc_db_dir",
+                  "busco_db_dir",
+                  "kofamscan_db_dir",
+                  "foldseek_prostt5_dir",
+              ):
                   expected = f"'{prop['default']}'"
                   if raw != expected:
                       print(f"Param {name}: config={raw} != schema={expected}", file=sys.stderr)

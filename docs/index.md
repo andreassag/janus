@@ -1,37 +1,13 @@
 # janus
 
-**janus** is a Nextflow pipeline for bacterial genome annotation using [Bakta](https://github.com/oschwengers/bakta)
-with optional functional annotation via [eggNOG-mapper](https://github.com/eggnogdb/eggnog-mapper).
-
----
+**janus** is a [Nextflow](https://www.nextflow.io/) pipeline for general-purpose bacterial isolate and MAG
+characterization, structural & functional annotation, protein classification, and unified MultiQC reporting.
 
 ## Overview
 
-```mermaid
-graph LR
-    A[Genome assemblies<br/>samplesheet.csv] --> B[BAKTA_BAKTA<br/>per-genome annotation]
-    B --> C[EGGNOGMAPPER<br/>functional annotation]
-```
-
----
-
-## Features
-
-- Batch annotation of bacterial genomes via a CSV samplesheet
-- Per-sample configuration of genome completeness, Gram stain, and locus tag prefix
-- Automatic Bakta database download when no local database is provided
-- Optional eggNOG-mapper functional annotation from Bakta protein FASTA outputs
-- Automatic eggNOG database download when no local database is provided
-
----
-
-## Quick start
-
-```bash
-nextflow run andreassag/janus \
-    --input samplesheet.csv \
-    --outdir results \
-    -profile docker
-```
-
-See [Installation](installation.md) and [Usage](usage.md) for full details.
+- **Assembly QC & completeness**: QUAST (default on), CheckM2, GUNC, and BUSCO (`genome` or `proteins` mode)
+- **Taxonomy & ANI**: GTDB-Tk and skani pairwise ANI / sketch database search
+- **Structural & core annotation**: Bakta
+- **Proteome-wide classification**: eggNOG-mapper, InterProScan, KOfamScan, HMMER, DIAMOND, PSORTb, TMbed, Foldseek +
+  ProstT5, and MMseqs2 cohort clustering
+- **Unified protein merge & reporting**: Per-sample `<prefix>.protein_annotations.tsv` + MultiQC HTML cohort report

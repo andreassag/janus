@@ -1,0 +1,29 @@
+name: tmbed
+description: Predict transmembrane helices, beta-barrels, and signal peptides with TMbed
+keywords:
+  - tmbed
+  - transmembrane
+  - signal_peptide
+  - topology
+tools:
+  - tmbed:
+      description: Prediction of alpha-helical and beta-barrel transmembrane proteins and signal peptides
+      homepage: https://github.com/BernhoferM/TMbed
+      licence: ["Apache-2.0"]
+input:
+  - - meta:
+        type: map
+        description: Groovy Map containing sample information
+    - fasta:
+        type: file
+        description: Protein FASTA file (.faa)
+  - - model_dir:
+        type: directory
+        description: Optional directory containing ProtT5 encoder models
+output:
+  - pred:
+      type: file
+      description: TMbed per-residue topology prediction file
+      pattern: "*.tmbed.pred"
+authors:
+  - "@andreassag"

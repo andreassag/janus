@@ -1,0 +1,164 @@
+nextflow_workflow {
+
+    name "Test JANUS workflow"
+    script "../../workflows/janus.nf"
+    workflow "JANUS"
+    profile "docker"
+
+    tag "stub"
+    tag "workflow"
+
+    options "-stub"
+
+    test("Default run (3 samples: QUAST, Bakta, eggNOG, protein merge, MultiQC)") {
+        when {
+            params {
+                input         = "${projectDir}/assets/samplesheet.csv"
+                outdir        = "$outputDir"
+                bakta_db_dir  = "$outputDir/db_cache/bakta"
+                eggnog_db_dir = "$outputDir/db_cache/eggnog"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.trace.tasks().findAll { it.name.contains('QUAST') }.size() == 3 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('BAKTA_BAKTADBDOWNLOAD') }.size() == 1 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('EGGNOG_DOWNLOADDATABASE') }.size() == 1 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('BAKTA_BAKTA ') }.size() == 3 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('EGGNOGMAPPER ') }.size() == 3 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('PROTEIN_ANNOTATION_MERGE') }.size() == 3 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('MULTIQC ') }.size() == 1 },
+                { assert workflow.out.protein_annotations.size() == 3 },
+                { assert path("$outputDir/pipeline_info/software_versions.yml").exists() }
+            )
+        }
+    }
+
+    test("QC/taxonomy-only mode with bakta_run = false") {
+        when {
+            def gtdbDb  = new File("${outputDir}/gtdbtk_db"); gtdbDb.mkdirs(); new File(gtdbDb, "metadata").mkdirs(); new File(gtdbDb, "metadata/metadata.txt").text = "VERSION_DATA=r226\n"
+            def skaniDb = new File("${outputDir}/skani_db"); skaniDb.mkdirs()
+
+            params {
+                input          = "${projectDir}/assets/samplesheet_test.csv"
+                outdir         = "$outputDir"
+                bakta_run      = false
+                eggnog_run     = false
+                quast_run      = true
+                checkm2_run    = true
+                checkm2_db_dir = "$outputDir/db_cache/checkm2"
+                gunc_run       = true
+                gunc_db_dir    = "$outputDir/db_cache/gunc"
+                busco_run      = true
+                busco_mode     = 'genome'
+                busco_db_dir   = "$outputDir/db_cache/busco"
+                gtdbtk_run     = true
+                gtdbtk_db      = gtdbDb.absolutePath
+                skani_run      = true
+                skani_db       = skaniDb.absolutePath
+                multiqc_run    = true
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.trace.tasks().findAll { it.name.contains('BAKTA_BAKTA ') }.size() == 0 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('QUAST') }.size() == 2 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('CHECKM2_DATABASEDOWNLOAD') }.size() == 1 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('CHECKM2_PREDICT') }.size() == 2 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('GUNC_DOWNLOADDB') }.size() == 1 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('GUNC_RUN') }.size() == 2 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('BUSCO_BUSCO') }.size() == 2 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('GTDBTK_CLASSIFYWF') }.size() == 2 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('SKANI_DIST') }.size() == 1 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('SKANI_SEARCH') }.size() == 2 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('MULTIQC ') }.size() == 1 }
+            )
+        }
+    }
+
+    test("Fail fast when bakta_run = false and protein classifier is enabled") {
+        when {
+            params {
+                input      = "${projectDir}/assets/samplesheet_test.csv"
+                outdir     = "$outputDir"
+                bakta_run  = false
+                eggnog_run = true
+            }
+        }
+
+        then {
+            assert workflow.failed
+        }
+    }
+
+    test("Fail fast when gtdbtk_run = true without gtdbtk_db") {
+        when {
+            params {
+                input      = "${projectDir}/assets/samplesheet_test.csv"
+                outdir     = "$outputDir"
+                bakta_run  = false
+                eggnog_run = false
+                gtdbtk_run = true
+            }
+        }
+
+        then {
+            assert workflow.failed
+        }
+    }
+
+    test("Full protein classification suite enabled simultaneously") {
+        when {
+            def iprDb   = new File("${outputDir}/ipr_db"); iprDb.mkdirs()
+            def hmmFile = new File("${outputDir}/test.hmm"); hmmFile.text = "HMMER3/f"
+            def dmndDb  = new File("${outputDir}/test.dmnd"); dmndDb.text = ""
+            def fsDb    = new File("${outputDir}/fs_db"); fsDb.mkdirs(); new File(fsDb, "target.dbtype").text = ""
+
+            params {
+                input                = "${projectDir}/assets/samplesheet_test.csv"
+                outdir               = "$outputDir"
+                bakta_db_dir         = "$outputDir/db_cache/bakta"
+                eggnog_db_dir        = "$outputDir/db_cache/eggnog"
+                kofamscan_db_dir     = "$outputDir/db_cache/kofamscan"
+                foldseek_prostt5_dir = "$outputDir/db_cache/prostt5"
+                interproscan_run     = true
+                interproscan_db      = iprDb.absolutePath
+                kofamscan_run        = true
+                hmmer_run            = true
+                hmmer_hmm            = hmmFile.absolutePath
+                hmmer_input          = 'hypotheticals'
+                diamond_run          = true
+                diamond_db           = dmndDb.absolutePath
+                psortb_run           = true
+                psortb_default_gram  = '-'
+                tmbed_run            = true
+                foldseek_run         = true
+                foldseek_db          = fsDb.absolutePath
+                mmseqs_cluster_run   = true
+                protein_merge_run    = true
+                multiqc_run          = true
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.trace.tasks().findAll { it.name.contains('INTERPROSCAN') }.size() == 2 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('KOFAMSCAN_DOWNLOADDATABASE') }.size() == 1 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('KOFAMSCAN ') }.size() == 2 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('HMMER_HMMSEARCH') }.size() == 2 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('DIAMOND_BLASTP') }.size() == 2 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('PSORTB') }.size() == 2 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('TMBED') }.size() == 2 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('FOLDSEEK_DOWNLOADPROSTT5') }.size() == 1 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('FOLDSEEK_EASYSEARCH') }.size() == 2 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('MMSEQS_PROTEINCLUSTER') }.size() == 1 },
+                { assert workflow.trace.tasks().findAll { it.name.contains('PROTEIN_ANNOTATION_MERGE') }.size() == 2 }
+            )
+        }
+    }
+}

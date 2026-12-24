@@ -67,6 +67,113 @@
           "default": "${launchDir}/.janus/eggnog",
           "description": "Directory where the eggNOG-mapper database is downloaded or stored.",
           "fa_icon": "fas fa-database"
+        },
+        "checkm2_db": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Path to an existing CheckM2 .dmnd database file.",
+          "fa_icon": "fas fa-database"
+        },
+        "checkm2_db_dir": {
+          "type": "string",
+          "format": "directory-path",
+          "default": "${launchDir}/.janus/checkm2",
+          "description": "Directory where the CheckM2 database is downloaded or stored.",
+          "fa_icon": "fas fa-database"
+        },
+        "gunc_db": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Path to an existing GUNC .dmnd database file.",
+          "fa_icon": "fas fa-database"
+        },
+        "gunc_db_dir": {
+          "type": "string",
+          "format": "directory-path",
+          "default": "${launchDir}/.janus/gunc",
+          "description": "Directory where the GUNC database is downloaded or stored.",
+          "fa_icon": "fas fa-database"
+        },
+        "busco_db": {
+          "type": "string",
+          "format": "directory-path",
+          "description": "Path to an existing BUSCO lineages directory.",
+          "fa_icon": "fas fa-database"
+        },
+        "busco_db_dir": {
+          "type": "string",
+          "format": "directory-path",
+          "default": "${launchDir}/.janus/busco",
+          "description": "Directory where BUSCO lineages are downloaded or stored.",
+          "fa_icon": "fas fa-database"
+        },
+        "kofamscan_db": {
+          "type": "string",
+          "format": "directory-path",
+          "description": "Path to an existing KOfamScan database directory (containing ko_list and profiles/).",
+          "fa_icon": "fas fa-database"
+        },
+        "kofamscan_db_dir": {
+          "type": "string",
+          "format": "directory-path",
+          "default": "${launchDir}/.janus/kofamscan",
+          "description": "Directory where the KOfamScan database is downloaded or stored.",
+          "fa_icon": "fas fa-database"
+        },
+        "foldseek_prostt5_model": {
+          "type": "string",
+          "format": "directory-path",
+          "description": "Path to an existing ProstT5 model weights directory for Foldseek.",
+          "fa_icon": "fas fa-database"
+        },
+        "foldseek_prostt5_dir": {
+          "type": "string",
+          "format": "directory-path",
+          "default": "${launchDir}/.janus/foldseek_prostt5",
+          "description": "Directory where ProstT5 weights are downloaded or stored.",
+          "fa_icon": "fas fa-database"
+        },
+        "gtdbtk_db": {
+          "type": "string",
+          "format": "directory-path",
+          "description": "Path to an existing GTDB-Tk reference database directory.",
+          "fa_icon": "fas fa-database"
+        },
+        "skani_db": {
+          "type": "string",
+          "format": "directory-path",
+          "description": "Optional path to a skani sketch database directory for skani search.",
+          "fa_icon": "fas fa-database"
+        },
+        "interproscan_db": {
+          "type": "string",
+          "format": "directory-path",
+          "description": "Path to an existing InterProScan data directory.",
+          "fa_icon": "fas fa-database"
+        },
+        "hmmer_hmm": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Path to HMM profile file for HMMER hmmsearch.",
+          "fa_icon": "fas fa-file"
+        },
+        "diamond_db": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Path to DIAMOND protein database (.dmnd) for DIAMOND blastp.",
+          "fa_icon": "fas fa-database"
+        },
+        "foldseek_db": {
+          "type": "string",
+          "format": "path",
+          "description": "Path to Foldseek target structure database.",
+          "fa_icon": "fas fa-database"
+        },
+        "tmbed_model_dir": {
+          "type": "string",
+          "format": "directory-path",
+          "description": "Optional path to local ProtT5 encoder models for TMbed.",
+          "fa_icon": "fas fa-database"
         }
       }
     },
@@ -75,6 +182,12 @@
       "type": "object",
       "fa_icon": "fas fa-dna",
       "properties": {
+        "bakta_run": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run Bakta structural and core genome annotation.",
+          "fa_icon": "fas fa-play"
+        },
         "bakta_min_contig_length": {
           "type": "integer",
           "default": 1,
@@ -502,6 +615,422 @@
         }
       }
     },
+    "assembly_qc_options": {
+      "title": "Assembly QC & completeness options",
+      "type": "object",
+      "fa_icon": "fas fa-check-double",
+      "properties": {
+        "quast_run": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run QUAST assembly quality assessment.",
+          "fa_icon": "fas fa-play"
+        },
+        "quast_extra_args": {
+          "type": "string",
+          "default": "",
+          "description": "Additional CLI arguments passed to quast.py.",
+          "fa_icon": "fas fa-plus",
+          "hidden": true
+        },
+        "checkm2_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run CheckM2 completeness and contamination estimation.",
+          "fa_icon": "fas fa-play"
+        },
+        "checkm2_lowmem": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run CheckM2 in low-memory mode (--lowmem).",
+          "fa_icon": "fas fa-memory",
+          "hidden": true
+        },
+        "checkm2_extra_args": {
+          "type": "string",
+          "default": "",
+          "description": "Additional CLI arguments passed to checkm2 predict.",
+          "fa_icon": "fas fa-plus",
+          "hidden": true
+        },
+        "gunc_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run GUNC chimerism and clade separation check.",
+          "fa_icon": "fas fa-play"
+        },
+        "gunc_db_type": {
+          "type": "string",
+          "default": "progenomes",
+          "enum": ["progenomes", "gtdb"],
+          "description": "GUNC reference database to download when gunc_db is not provided.",
+          "fa_icon": "fas fa-database",
+          "hidden": true
+        },
+        "gunc_extra_args": {
+          "type": "string",
+          "default": "",
+          "description": "Additional CLI arguments passed to gunc run.",
+          "fa_icon": "fas fa-plus",
+          "hidden": true
+        },
+        "busco_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run BUSCO single-copy ortholog completeness assessment.",
+          "fa_icon": "fas fa-play"
+        },
+        "busco_mode": {
+          "type": "string",
+          "default": "genome",
+          "enum": ["genome", "proteins"],
+          "description": "BUSCO analysis mode ('genome' or 'proteins').",
+          "fa_icon": "fas fa-cogs",
+          "hidden": true
+        },
+        "busco_lineage": {
+          "type": "string",
+          "default": "bacteria_odb10",
+          "description": "BUSCO lineage dataset (e.g. bacteria_odb10) or 'auto' / 'auto_prok'.",
+          "fa_icon": "fas fa-sitemap",
+          "hidden": true
+        },
+        "busco_extra_args": {
+          "type": "string",
+          "default": "",
+          "description": "Additional CLI arguments passed to busco.",
+          "fa_icon": "fas fa-plus",
+          "hidden": true
+        }
+      }
+    },
+    "taxonomy_ani_options": {
+      "title": "Taxonomy & ANI options",
+      "type": "object",
+      "fa_icon": "fas fa-sitemap",
+      "properties": {
+        "gtdbtk_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run GTDB-Tk phylogenomic taxonomic classification.",
+          "fa_icon": "fas fa-play"
+        },
+        "gtdbtk_skip_ani_screen": {
+          "type": "boolean",
+          "default": false,
+          "description": "Skip GTDB-Tk ANI screening step (--skip_ani_screen).",
+          "fa_icon": "fas fa-forward",
+          "hidden": true
+        },
+        "gtdbtk_mash_db": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Optional Mash sketch database for GTDB-Tk.",
+          "fa_icon": "fas fa-database",
+          "hidden": true
+        },
+        "gtdbtk_extra_args": {
+          "type": "string",
+          "default": "",
+          "description": "Additional CLI arguments passed to gtdbtk classify_wf.",
+          "fa_icon": "fas fa-plus",
+          "hidden": true
+        },
+        "skani_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run skani pairwise ANI across input genomes (and optional DB search).",
+          "fa_icon": "fas fa-play"
+        },
+        "skani_extra_args": {
+          "type": "string",
+          "default": "",
+          "description": "Additional CLI arguments passed to skani.",
+          "fa_icon": "fas fa-plus",
+          "hidden": true
+        }
+      }
+    },
+    "protein_classification_options": {
+      "title": "Additional protein classification options",
+      "type": "object",
+      "fa_icon": "fas fa-microscope",
+      "properties": {
+        "interproscan_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run InterProScan domain and signature annotation.",
+          "fa_icon": "fas fa-play"
+        },
+        "interproscan_applications": {
+          "type": "string",
+          "description": "Comma-separated InterProScan member databases (e.g. Pfam,TIGRFAM).",
+          "fa_icon": "fas fa-list",
+          "hidden": true
+        },
+        "interproscan_goterms": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include Gene Ontology (GO) terms in InterProScan output.",
+          "fa_icon": "fas fa-tag",
+          "hidden": true
+        },
+        "interproscan_pathways": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include pathway annotations in InterProScan output.",
+          "fa_icon": "fas fa-project-diagram",
+          "hidden": true
+        },
+        "interproscan_extra_args": {
+          "type": "string",
+          "default": "",
+          "description": "Additional CLI arguments passed to interproscan.sh.",
+          "fa_icon": "fas fa-plus",
+          "hidden": true
+        },
+        "kofamscan_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run KOfamScan KEGG Orthology assignment.",
+          "fa_icon": "fas fa-play"
+        },
+        "kofamscan_evalue": {
+          "type": "number",
+          "description": "E-value threshold for KOfamScan.",
+          "fa_icon": "fas fa-filter",
+          "hidden": true
+        },
+        "kofamscan_extra_args": {
+          "type": "string",
+          "default": "",
+          "description": "Additional CLI arguments passed to exec_annotation.",
+          "fa_icon": "fas fa-plus",
+          "hidden": true
+        },
+        "hmmer_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run targeted HMMER hmmsearch against hmmer_hmm.",
+          "fa_icon": "fas fa-play"
+        },
+        "hmmer_input": {
+          "type": "string",
+          "default": "all",
+          "enum": ["all", "hypotheticals"],
+          "description": "Bakta protein FASTA input for HMMER ('all' or 'hypotheticals').",
+          "fa_icon": "fas fa-file-alt",
+          "hidden": true
+        },
+        "hmmer_evalue": {
+          "type": "number",
+          "default": 0.0001,
+          "description": "E-value threshold for HMMER hmmsearch.",
+          "fa_icon": "fas fa-filter",
+          "hidden": true
+        },
+        "hmmer_extra_args": {
+          "type": "string",
+          "default": "",
+          "description": "Additional CLI arguments passed to hmmsearch.",
+          "fa_icon": "fas fa-plus",
+          "hidden": true
+        },
+        "diamond_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run targeted DIAMOND blastp against diamond_db.",
+          "fa_icon": "fas fa-play"
+        },
+        "diamond_input": {
+          "type": "string",
+          "default": "all",
+          "enum": ["all", "hypotheticals"],
+          "description": "Bakta protein FASTA input for DIAMOND ('all' or 'hypotheticals').",
+          "fa_icon": "fas fa-file-alt",
+          "hidden": true
+        },
+        "diamond_evalue": {
+          "type": "number",
+          "default": 0.0001,
+          "description": "E-value threshold for DIAMOND blastp.",
+          "fa_icon": "fas fa-filter",
+          "hidden": true
+        },
+        "diamond_max_target_seqs": {
+          "type": "integer",
+          "default": 5,
+          "description": "Maximum target sequences per query for DIAMOND blastp.",
+          "fa_icon": "fas fa-list-ol",
+          "hidden": true
+        },
+        "diamond_extra_args": {
+          "type": "string",
+          "default": "",
+          "description": "Additional CLI arguments passed to diamond blastp.",
+          "fa_icon": "fas fa-plus",
+          "hidden": true
+        },
+        "psortb_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run PSORTb bacterial subcellular localization prediction.",
+          "fa_icon": "fas fa-play"
+        },
+        "psortb_default_gram": {
+          "type": "string",
+          "default": "-",
+          "enum": ["-", "+", "a", "skip"],
+          "description": "Fallback Gram/organism flag for PSORTb when samplesheet gram is '?'.",
+          "fa_icon": "fas fa-bacteria",
+          "hidden": true
+        },
+        "psortb_extra_args": {
+          "type": "string",
+          "default": "",
+          "description": "Additional CLI arguments passed to psort.",
+          "fa_icon": "fas fa-plus",
+          "hidden": true
+        },
+        "tmbed_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run TMbed transmembrane topology and signal peptide prediction.",
+          "fa_icon": "fas fa-play"
+        },
+        "tmbed_input": {
+          "type": "string",
+          "default": "all",
+          "enum": ["all", "hypotheticals"],
+          "description": "Bakta protein FASTA input for TMbed ('all' or 'hypotheticals').",
+          "fa_icon": "fas fa-file-alt",
+          "hidden": true
+        },
+        "tmbed_gpu": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable GPU acceleration for TMbed.",
+          "fa_icon": "fas fa-microchip",
+          "hidden": true
+        },
+        "tmbed_extra_args": {
+          "type": "string",
+          "default": "",
+          "description": "Additional CLI arguments passed to tmbed predict.",
+          "fa_icon": "fas fa-plus",
+          "hidden": true
+        },
+        "foldseek_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run Foldseek + ProstT5 structure-based remote homology search.",
+          "fa_icon": "fas fa-play"
+        },
+        "foldseek_input": {
+          "type": "string",
+          "default": "all",
+          "enum": ["all", "hypotheticals"],
+          "description": "Bakta protein FASTA input for Foldseek ('all' or 'hypotheticals').",
+          "fa_icon": "fas fa-file-alt",
+          "hidden": true
+        },
+        "foldseek_evalue": {
+          "type": "number",
+          "default": 0.001,
+          "description": "E-value threshold for Foldseek easy-search.",
+          "fa_icon": "fas fa-filter",
+          "hidden": true
+        },
+        "foldseek_gpu": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable GPU acceleration for Foldseek ProstT5.",
+          "fa_icon": "fas fa-microchip",
+          "hidden": true
+        },
+        "foldseek_extra_args": {
+          "type": "string",
+          "default": "",
+          "description": "Additional CLI arguments passed to foldseek easy-search.",
+          "fa_icon": "fas fa-plus",
+          "hidden": true
+        },
+        "mmseqs_cluster_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run cohort-wide MMseqs2 easy-linclust protein family clustering.",
+          "fa_icon": "fas fa-play"
+        },
+        "mmseqs_min_seq_id": {
+          "type": "number",
+          "default": 0.5,
+          "description": "Minimum sequence identity for MMseqs2 clustering.",
+          "fa_icon": "fas fa-percent",
+          "hidden": true
+        },
+        "mmseqs_coverage": {
+          "type": "number",
+          "default": 0.8,
+          "description": "Minimum alignment coverage for MMseqs2 clustering.",
+          "fa_icon": "fas fa-percent",
+          "hidden": true
+        },
+        "mmseqs_cov_mode": {
+          "type": "integer",
+          "default": 0,
+          "enum": [0, 1, 2, 3, 4, 5],
+          "description": "MMseqs2 coverage mode (--cov-mode).",
+          "fa_icon": "fas fa-cogs",
+          "hidden": true
+        },
+        "mmseqs_extra_args": {
+          "type": "string",
+          "default": "",
+          "description": "Additional CLI arguments passed to mmseqs easy-linclust.",
+          "fa_icon": "fas fa-plus",
+          "hidden": true
+        },
+        "protein_merge_run": {
+          "type": "boolean",
+          "default": true,
+          "description": "Merge Bakta and all enabled protein classifier outputs into a unified TSV.",
+          "fa_icon": "fas fa-table"
+        }
+      }
+    },
+    "reporting_options": {
+      "title": "Reporting options",
+      "type": "object",
+      "fa_icon": "fas fa-chart-bar",
+      "properties": {
+        "multiqc_run": {
+          "type": "boolean",
+          "default": true,
+          "description": "Generate unified MultiQC HTML cohort report.",
+          "fa_icon": "fas fa-play"
+        },
+        "multiqc_config": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Custom MultiQC YAML configuration file.",
+          "fa_icon": "fas fa-file",
+          "hidden": true
+        },
+        "multiqc_title": {
+          "type": "string",
+          "description": "Custom title for the MultiQC report.",
+          "fa_icon": "fas fa-heading",
+          "hidden": true
+        },
+        "multiqc_extra_args": {
+          "type": "string",
+          "default": "",
+          "description": "Additional CLI arguments passed to multiqc.",
+          "fa_icon": "fas fa-plus",
+          "hidden": true
+        }
+      }
+    },
     "generic_options": {
       "title": "Generic options",
       "type": "object",
@@ -540,8 +1069,12 @@
   "allOf": [
     { "$ref": "#/$defs/input_output_options" },
     { "$ref": "#/$defs/database_options" },
+    { "$ref": "#/$defs/assembly_qc_options" },
+    { "$ref": "#/$defs/taxonomy_ani_options" },
     { "$ref": "#/$defs/bakta_annotation_options" },
     { "$ref": "#/$defs/eggnog_mapper_options" },
+    { "$ref": "#/$defs/protein_classification_options" },
+    { "$ref": "#/$defs/reporting_options" },
     { "$ref": "#/$defs/generic_options" }
   ]
 }

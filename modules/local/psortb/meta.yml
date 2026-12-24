@@ -1,0 +1,28 @@
+name: psortb
+description: Predict bacterial protein subcellular localization with PSORTb
+keywords:
+  - psortb
+  - localization
+  - protein
+tools:
+  - psortb:
+      description: Subcellular localization prediction tool for bacterial and archaeal sequences
+      homepage: https://www.psort.org/psortb/
+      licence: ["GPL-2.0-or-later"]
+input:
+  - - meta:
+        type: map
+        description: Groovy Map containing sample information
+    - fasta:
+        type: file
+        description: Protein FASTA file (.faa)
+    - gram_flag:
+        type: string
+        description: PSORTb organism flag (-p, -n, or -a)
+output:
+  - tsv:
+      type: file
+      description: PSORTb terse tab-separated localization predictions
+      pattern: "*.psortb.tsv"
+authors:
+  - "@andreassag"

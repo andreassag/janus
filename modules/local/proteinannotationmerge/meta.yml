@@ -1,0 +1,29 @@
+name: protein_annotation_merge
+description: Merge Bakta CDS annotations with all enabled protein classifier outputs
+keywords:
+  - protein
+  - annotation
+  - merge
+tools:
+  - python:
+      description: Python standard library TSV merger
+      homepage: https://www.python.org/
+      licence: ["PSF-2.0"]
+input:
+  - - meta:
+        type: map
+        description: Groovy Map containing sample information
+    - bakta_tsv:
+        type: file
+        description: Bakta TSV annotation file
+output:
+  - tsv:
+      type: file
+      description: Unified per-protein annotation TSV
+      pattern: "*.protein_annotations.tsv"
+  - summary:
+      type: file
+      description: Per-sample protein classification summary TSV
+      pattern: "*.protein_summary.tsv"
+authors:
+  - "@andreassag"

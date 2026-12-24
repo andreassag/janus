@@ -4,24 +4,41 @@ The pipeline produces the following output directory structure:
 
 ```text
 results/
+├── quast/
+│   └── <sample>/                           # QUAST assembly QC reports
+├── checkm2/
+│   └── <sample>/                           # CheckM2 completeness & contamination (opt-in)
+├── gunc/
+│   └── <sample>/                           # GUNC chimerism results (opt-in)
+├── busco/
+│   └── <sample>/                           # BUSCO lineage completeness (opt-in)
+├── gtdbtk/
+│   └── <sample>/                           # GTDB-Tk taxonomic classification (opt-in)
+├── skani/                                  # skani pairwise ANI & optional search (opt-in)
 ├── bakta/
-│   └── <sample>/
-│       ├── <prefix>.embl                   # EMBL format annotation
-│       ├── <prefix>.gff3                   # GFF3 annotation
-│       ├── <prefix>.gbff                   # GenBank annotation
-│       ├── <prefix>.fna                    # Annotated nucleotide sequences
-│       ├── <prefix>.ffn                    # Feature nucleotide sequences
-│       ├── <prefix>.faa                    # Translated CDS sequences
-│       ├── <prefix>.hypotheticals.faa      # Hypothetical protein sequences
-│       ├── <prefix>.hypotheticals.tsv      # Hypothetical protein summary
-│       ├── <prefix>.tsv                    # Tab-separated annotation summary
-│       ├── <prefix>.json                   # Machine-readable JSON annotation
-│       └── <prefix>.txt                    # Human-readable annotation summary
+│   └── <sample>/                           # Full Bakta output per sample
 ├── eggnog/
+│   └── <sample>/                           # eggNOG-mapper output per sample
+├── interproscan/
+│   └── <sample>/                           # InterProScan domains & signatures (opt-in)
+├── kofamscan/
+│   └── <sample>/                           # KOfamScan KEGG Orthology assignments (opt-in)
+├── hmmer/
+│   └── <sample>/                           # HMMER hmmsearch results (opt-in)
+├── diamond/
+│   └── <sample>/                           # DIAMOND blastp results (opt-in)
+├── psortb/
+│   └── <sample>/                           # PSORTb subcellular localization (opt-in)
+├── tmbed/
+│   └── <sample>/                           # TMbed transmembrane & signal peptide topology (opt-in)
+├── foldseek/
+│   └── <sample>/                           # Foldseek + ProstT5 structural search (opt-in)
+├── mmseqs_cluster/                         # Cohort-wide MMseqs2 protein clusters (opt-in)
+├── protein_annotations/
 │   └── <sample>/
-│       ├── <prefix>.emapper.annotations    # Functional annotations
-│       ├── <prefix>.emapper.seed_orthologs # Seed ortholog matches (optional)
-│       └── <prefix>.emapper.hits           # Search hits (optional)
+│       └── <prefix>.protein_annotations.tsv # Unified per-protein annotation table
+├── multiqc/
+│   └── multiqc_report.html                 # Unified MultiQC cohort report
 └── pipeline_info/
     ├── execution_timeline.html
     ├── execution_report.html
